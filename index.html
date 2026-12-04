@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>驛站｜在庫好車</title>
+<meta name="description" content="驛站宜蘭在庫中古車：實拍照片、車況檢查表、月付試算，保固、代辦過戶、貸款分期、舊車收購，LINE 一鍵預約看車。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800;112,900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 車行老闆把場內的車一台台介紹給你，實在、不誇大，先講清楚客人會擔心的事
+   IDEA: 中古車行場內一排車，擋風玻璃上貼黃色價格紙，旁邊附一張車況檢查單
+   PICTURE: 車輛照片卡是主角；點進去是相簿、檢查單、月付試算；首屏黃色招牌加四個安心服務
+   COLOUR and TYPE: 驛站同一套：價格紙黃 #ffd84a、白、黑，紅色給價格與警示，綠色只給 LINE 與合格勾勾；Archivo 寬體數字 + 思源黑體
+   LAYOUT: 手機單欄：招牌、服務、篩選、車卡、買車流程、售後、舊車估價；底部固定電話與 LINE */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f3f3f3);--sub:light-dark(#5a5a5a,#b0b0b0);
+--line:light-dark(#e3e3e3,#2c2c2c);--soft:light-dark(#f6f5f1,#1b1b1b);--card:light-dark(#fff,#1b1b1b);
+--tag:#ffd84a;--red:#d4001f;--redsoft:light-dark(#d4001f,#ff5a6e);--ok:light-dark(#0b7a3b,#5fd38c);--lg:#06c755;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+.num{font-family:Archivo,"Noto Sans TC",sans-serif;font-stretch:112%;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:46rem;margin-inline:auto;padding-inline:max(4.5vw,1rem)}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{text-wrap:pretty}
+button,input,select{font:inherit;font-size:max(1rem,1em);color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* 招牌 */
+.hero{background:var(--tag);color:#111;padding-top:env(safe-area-inset-top);position:relative}
+.hero::after{content:"";position:absolute;inset:auto 0 -1px;height:16px;background:radial-gradient(circle at 8px -2px,transparent 8px,var(--bg) 8.5px) 0 0/16px 16px repeat-x}
+.bar{display:flex;justify-content:space-between;align-items:center;padding-block:.9rem .3rem}
+.logo{font:900 1.3rem/1 "Noto Sans TC",sans-serif;display:flex;align-items:center;gap:.35rem}
+.logo i{font-style:normal;background:#111;color:var(--tag);border-radius:6px;padding:.18rem .38rem}
+.bar small{font-size:.8125rem;font-weight:700;border:2px solid #111;border-radius:999px;padding:.05rem .65rem}
+.hero h1{font-size:clamp(2rem,1.4rem + 3.5vw,3rem);line-height:1.1;margin:.9rem 0 .5rem;font-weight:900}
+.hero h1 .num{color:var(--red)}
+.hero p{margin:0 0 1rem;color:#2a2a2a;max-width:32em}
+.svc4{list-style:none;margin:0;padding:0 0 2rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.svc4 a{display:grid;justify-items:center;gap:.25rem;text-align:center;background:#fff;color:#111;border-radius:12px;padding:.6rem .2rem .55rem;font-size:.8125rem;font-weight:900;text-decoration:none;box-shadow:0 2px 0 rgb(0 0 0/.12);line-height:1.25}
+.svc4 svg{width:1.6rem;height:1.6rem}
+
+/* 篩選 */
+.find{display:grid;gap:.6rem;padding-block:1.1rem .25rem}
+.find input{width:100%;min-height:3rem;padding:.6rem .9rem;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.chips{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px;margin:-2px}
+.chips label{flex:none;position:relative}
+.chips input{position:absolute;inset:0;opacity:0;margin:0}
+.chips span{display:flex;align-items:center;min-height:2.6rem;padding:0 .9rem;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:.9375rem;cursor:pointer;white-space:nowrap}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+
+/* 車卡 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1rem;padding-block:1rem 1.25rem}
+.car{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 6px 18px -12px rgb(0 0 0/.35)}
+.open{all:unset;box-sizing:border-box;display:grid;width:100%;cursor:pointer}
+.open:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.ph{position:relative;aspect-ratio:4/3;background:var(--soft);overflow:hidden;display:block}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:.875rem}
+.ph .cnt{position:absolute;left:.6rem;bottom:.6rem;background:rgb(0 0 0/.6);color:#fff;font-size:.75rem;font-weight:700;border-radius:999px;padding:.05rem .5rem}
+.st{position:absolute;top:.6rem;left:-.2rem;z-index:1;font-size:.8125rem;font-weight:900;padding:.2rem .7rem .2rem .9rem;border-radius:0 6px 6px 0;box-shadow:0 2px 6px rgb(0 0 0/.2)}
+.st.s1{background:#fff;color:#111}.st.s2{background:#111;color:var(--tag)}.st.s3{background:#1f4fd1;color:#fff}.st.s4{background:var(--red);color:#fff}
+.hotb{position:absolute;top:.6rem;right:.6rem;z-index:1;background:var(--red);color:#fff;font-size:.8125rem;font-weight:900;border-radius:999px;padding:.15rem .6rem;box-shadow:0 2px 6px rgb(0 0 0/.25)}
+.sold .ph img{filter:grayscale(.85) brightness(.92)}
+.sold .ph::after{content:"已成交";position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-12deg;font:900 1.6rem/1 "Noto Sans TC",sans-serif;color:var(--red);border:4px solid var(--red);border-radius:10px;padding:.3rem .8rem;background:rgb(255 255 255/.85)}
+.info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .75rem;align-items:end;padding:.8rem .9rem .9rem}
+.ttl{grid-column:1/-1;font-size:1.0625rem;line-height:1.3;font-weight:900}
+.meta{font-size:.8125rem;color:var(--sub);display:flex;flex-wrap:wrap;gap:.1rem .6rem}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem}
+.tags span{font-size:.75rem;font-weight:700;border-radius:999px;padding:0 .5rem;background:var(--soft)}
+.tags .g{color:var(--ok)}.tags .b{color:var(--redsoft)}
+.price{background:var(--tag);color:#111;border-radius:6px;padding:.15rem .55rem;font-size:1.35rem;line-height:1.2;rotate:-2deg;box-shadow:0 2px 0 rgb(0 0 0/.12)}
+.price small{font:900 .8125rem "Noto Sans TC",sans-serif}
+.price.gone{background:var(--soft);color:var(--sub);font:900 .9375rem/1.6 "Noto Sans TC",sans-serif;rotate:0deg;box-shadow:none}
+.fav{position:absolute;right:.55rem;top:.6rem;z-index:2;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:rgb(255 255 255/.92);color:#111;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgb(0 0 0/.2);touch-action:manipulation}
+.fav svg{width:1.4rem;height:1.4rem}
+.fav[aria-pressed=true]{color:var(--red)}
+.fav[aria-pressed=true] svg{fill:currentColor}
+.empty{color:var(--sub);font-size:.9375rem;text-align:center;padding:2.5rem 1rem;border:2px dashed var(--line);border-radius:var(--r);margin-block:1rem}
+.upd{font-size:.8125rem;color:var(--sub);text-align:center;margin:0 0 1rem}
+
+/* 區塊 */
+.band{padding-block:2.25rem}
+.band h2{font-size:clamp(1.5rem,1.2rem + 1.6vw,2rem);line-height:1.2;font-weight:900;margin-bottom:1rem}
+.kicker{display:inline-block;font-size:.8125rem;font-weight:900;background:var(--tag);color:#111;border-radius:6px;padding:.05rem .5rem;margin-bottom:.5rem}
+.svcs{display:grid;gap:.7rem}
+.svcs article{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.8rem;background:var(--soft);border-radius:var(--r);padding:1rem}
+.svcs .ico{width:3rem;height:3rem;border-radius:12px;background:var(--tag);color:#111;display:grid;place-items:center}
+.svcs .ico svg{width:1.6rem;height:1.6rem}
+.svcs h3{font-size:1.0625rem}
+.svcs p{margin:.15rem 0 0;color:var(--sub);font-size:.9375rem}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.8rem;position:relative;padding-bottom:1.2rem}
+.steps li::before{content:"";position:absolute;left:1.3rem;top:2.6rem;bottom:0;border-left:2px dashed var(--line)}
+.steps li:last-child::before{display:none}
+.steps .n{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:1.1rem}
+.steps b{display:block;padding-top:.35rem}
+.steps p{margin:.1rem 0 0;color:var(--sub);font-size:.9375rem}
+details.docs{background:var(--soft);border-radius:var(--r);padding:0 1rem;margin-top:.5rem}
+details.docs summary{min-height:3.25rem;display:flex;align-items:center;font-weight:900;cursor:pointer;list-style:none}
+details.docs summary::-webkit-details-marker{display:none}
+details.docs summary::after{content:"＋";margin-inline-start:auto}
+details.docs[open] summary::after{content:"－"}
+details.docs ul{margin:0 0 1rem;padding-inline-start:1.2rem;color:var(--sub);font-size:.9375rem}
+.after{background:var(--ink);color:var(--bg);border-radius:var(--r);padding:1.2rem;display:grid;gap:.6rem}
+.after h3{font-size:1.2rem}
+.after p{margin:0;opacity:.85;font-size:.9375rem}
+.store{display:grid;gap:.4rem;font-size:.9375rem}
+.store b{font-size:1.125rem}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.25rem;padding:.5rem 1.1rem;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:900;font-size:1.0625rem;text-decoration:none;cursor:pointer;touch-action:manipulation;text-align:center;width:100%}
+.btn.line{background:var(--lg);color:#fff;box-shadow:0 4px 0 #04913d}
+.btn.line:active{translate:0 3px;box-shadow:0 1px 0 #04913d}
+.btn.yel{background:var(--tag);color:#111;box-shadow:0 4px 0 #b38f00}
+.btn.yel:active{translate:0 3px;box-shadow:0 1px 0 #b38f00}
+.btn svg{width:1.3rem;height:1.3rem;flex:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.after .btn.ghost{color:var(--bg);border-color:rgb(255 255 255/.4)}
+
+.dock{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem;padding:.65rem max(4.5vw,.9rem) calc(.65rem + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.dock .btn{min-height:3rem}
+.dock .tel{width:3rem;padding:0;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.cmpbar{position:fixed;left:50%;translate:-50% 0;bottom:calc(4.9rem + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:.5rem;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:.55rem 1.1rem;font-weight:900;box-shadow:0 6px 18px rgb(0 0 0/.3);cursor:pointer;min-height:2.9rem;white-space:nowrap}
+.cmpbar b{color:var(--tag)}
+
+/* 篩選、找車 */
+.sortrow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.sortrow #count{font-size:.875rem;color:var(--sub);font-weight:700;margin-inline-end:auto}
+.sortsel select{min-height:2.75rem;padding:.3rem 2rem .3rem .8rem;border:1.5px solid var(--line);border-radius:999px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .6rem center/1rem;appearance:none;font-weight:700;font-size:.9375rem}
+.reset{min-height:2.75rem;border:0;background:none;color:var(--redsoft);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 .3rem}
+.multi{display:flex;flex-wrap:wrap;gap:.4rem}
+.multi label{position:relative}
+.multi input{position:absolute;inset:0;opacity:0;margin:0}
+.multi span{display:flex;align-items:center;min-height:2.75rem;padding:0 .9rem;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:.9375rem;cursor:pointer;background:var(--card)}
+.multi input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.multi input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.wish .form{background:var(--soft);border-radius:var(--r);padding:1rem}
+.wish .msg{background:var(--card)}
+.desc{margin:0;background:var(--soft);border-radius:12px;padding:.8rem .95rem;font-size:.9375rem;white-space:pre-wrap}
+.desc b{display:block;font-size:.8125rem;color:var(--sub);margin-bottom:.15rem}
+.share{min-height:3rem}
+
+/* 對話框 */
+dialog{width:min(36rem,100%);max-height:92dvh;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;padding:0;background:var(--bg);color:var(--ink)}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0/.55);overflow:hidden;overscroll-behavior:contain}
+.dh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.8rem 1rem;background:var(--bg);border-bottom:1px solid var(--line)}
+.dh h1{font-size:1.15rem}
+.x{flex:none;width:2.75rem;height:2.75rem;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:1.2rem;cursor:pointer}
+.db{padding:1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));display:grid;gap:1.1rem}
+.sec h2{font-size:1.05rem;font-weight:900;margin-bottom:.5rem}
+
+.gal{position:relative}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:var(--r);background:var(--soft)}
+.track img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
+.gal .navb{position:absolute;top:50%;translate:0 -50%;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:rgb(255 255 255/.9);color:#111;font-size:1.2rem;font-weight:900;cursor:pointer;box-shadow:0 2px 6px rgb(0 0 0/.25)}
+.gal .prev{left:.5rem}.gal .next{right:.5rem}
+.gal .navb:disabled{opacity:0;pointer-events:none}
+.gal .pg{position:absolute;right:.6rem;bottom:.6rem;background:rgb(0 0 0/.6);color:#fff;font-size:.8125rem;font-weight:700;border-radius:999px;padding:.05rem .6rem}
+
+.bigprice{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;margin:0}
+.bigprice .num{font-size:2.6rem;line-height:1;color:var(--redsoft)}
+.pills{display:flex;flex-wrap:wrap;gap:.35rem}
+.pills span{font-size:.8125rem;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:.05rem .6rem}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:0}
+.facts div{background:var(--soft);border-radius:10px;padding:.55rem .75rem}
+.facts dt{font-size:.75rem;color:var(--sub);font-weight:700}
+.facts dd{margin:0;font-weight:900}
+.cl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.cl li{display:flex;gap:.45rem;align-items:flex-start;background:var(--soft);border-radius:10px;padding:.55rem .65rem;font-size:.875rem;font-weight:700;line-height:1.35}
+.cl li i{font-style:normal;flex:none;width:1.25rem;height:1.25rem;border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#fff;background:var(--ok)}
+.cl li.bad i{background:var(--red)}.cl li.mid i{background:#8a8a8a}
+.cl li small{display:block;font-weight:500;color:var(--sub)}
+.mkt{border:2px solid var(--ink);border-radius:var(--r);padding:.85rem .95rem;display:grid;gap:.2rem}
+.mkt .num{font-size:1.6rem;color:var(--redsoft)}
+.mkt p{margin:0;font-size:.875rem;color:var(--sub)}
+.calc{background:var(--soft);border-radius:var(--r);padding:1rem;display:grid;gap:.75rem}
+.calc fieldset{border:0;margin:0;padding:0;display:grid;gap:.35rem}
+.calc legend,.calc label.l{font-size:.8125rem;font-weight:700;padding:0;margin-bottom:.2rem}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;border:1.5px solid var(--line);border-radius:10px;font-weight:700;font-size:.9375rem;background:var(--card);cursor:pointer;white-space:nowrap}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.rate{display:flex;align-items:center;gap:.5rem}
+.rate input{width:5.5rem;min-height:2.75rem;padding:.4rem .6rem;border:1.5px solid light-dark(#8a8a8a,#555);border-radius:10px;background:var(--card);text-align:right}
+.res{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;border-top:2px dashed var(--line);padding-top:.7rem}
+.res .num{font-size:2rem;color:var(--redsoft)}
+.small{font-size:.8125rem;color:var(--sub);margin:0}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+
+.form{display:grid;gap:.85rem}
+.form .f{display:grid;gap:.3rem}
+.form label.l{font-size:.875rem;font-weight:700}
+.form input,.form select{width:100%;min-height:3rem;padding:.55rem .75rem;border:1.5px solid light-dark(#8a8a8a,#555);border-radius:10px;background:var(--card)}
+.form input:user-invalid{border-color:var(--red)}
+.days{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}
+.days label{flex:none;position:relative}
+.days input{position:absolute;inset:0;opacity:0;margin:0}
+.days span{display:grid;justify-items:center;min-width:3.6rem;padding:.4rem .5rem;border:1.5px solid var(--line);border-radius:10px;font-weight:700;font-size:.8125rem;background:var(--card);cursor:pointer;line-height:1.3}
+.days span b{font-size:1.15rem;font-family:Archivo,sans-serif}
+.days input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.msg{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:.7rem .85rem;font-size:.9375rem;margin:0}
+.cmp{overflow-x:auto}
+.cmp table{border-collapse:collapse;width:100%;font-size:.875rem;min-width:20rem}
+.cmp th,.cmp td{padding:.5rem .4rem;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.cmp thead th{font-size:.9375rem}
+.cmp tbody th{color:var(--sub);font-weight:700;white-space:nowrap;width:5rem}
+.cmp td.best{color:var(--ok);font-weight:900}
+.toast{position:fixed;left:50%;bottom:calc(9rem + env(safe-area-inset-bottom));translate:-50% 0;z-index:9;background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:10px;font-size:.9375rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="bar"><span class="logo"><i>驛站</i></span><small>宜蘭在地</small></div>
+    <h1>現在場內有 <span class="num" id="nAvail">–</span> 台好車</h1>
+    <p>每台都有實拍照片和車況檢查表，價格寫清楚。喜歡就 LINE 預約看車。</p>
+    <ul class="svc4" aria-label="安心服務">
+      <li><a href="#svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>保固</a></li>
+      <li><a href="#svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>代辦過戶</a></li>
+      <li><a href="#svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>貸款分期</a></li>
+      <li><a href="#trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>舊車收購</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <search class="find">
+    <label for="q" class="vh">搜尋車款</label>
+    <input type="search" id="q" placeholder="搜尋廠牌、車型、顏色" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <div class="chips" role="radiogroup" aria-label="篩選" id="filters">
+      <label><input type="radio" name="f" value="avail" checked><span>在售中</span></label>
+      <label><input type="radio" name="f" value="hot"><span>熱門🔥</span></label>
+      <label><input type="radio" name="f" value="fav"><span>♥ 收藏</span></label>
+      <label><input type="radio" name="f" value="all"><span>全部</span></label>
+      <label><input type="radio" name="f" value="已成交"><span>最近成交</span></label>
+    </div>
+    <div class="chips" role="radiogroup" aria-label="預算" id="budget">
+      <label><input type="radio" name="bud" value="" checked><span>預算不限</span></label>
+      <label><input type="radio" name="bud" value="0-50"><span>50 萬內</span></label>
+      <label><input type="radio" name="bud" value="50-80"><span>50–80 萬</span></label>
+      <label><input type="radio" name="bud" value="80-120"><span>80–120 萬</span></label>
+      <label><input type="radio" name="bud" value="120-99999"><span>120 萬以上</span></label>
+    </div>
+    <div class="chips" role="radiogroup" aria-label="車種" id="types" hidden></div>
+    <div class="sortrow"><span id="count" aria-live="polite"></span>
+      <label class="sortsel"><span class="vh">排序</span><select id="sort"><option value="rec">推薦排序</option><option value="pa">價格低到高</option><option value="pd">價格高到低</option><option value="yd">年份新到舊</option><option value="ka">里程少到多</option></select></label>
+      <button type="button" class="reset" id="reset" hidden>清除條件</button></div>
+  </search>
+
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <p class="empty" id="empty">讀取中…</p>
+  <p class="upd" id="upd"></p>
+
+  <section class="band wish" id="wish" aria-labelledby="wishT">
+    <span class="kicker">幫你找車</span>
+    <h2 id="wishT">沒看到想要的車？告訴我們</h2>
+    <p class="small" style="font-size:.9375rem;margin:-.4rem 0 1rem">填你想找的條件，傳到 LINE。我們跟配合的車行一起幫你留意，有符合的車第一個通知你，不收費。</p>
+    <form class="form" id="wishF" novalidate>
+      <div class="f"><label class="l" for="wWant">想找的車款</label><input id="wWant" name="want" maxlength="60" placeholder="例如：Toyota Corolla Cross、Honda CR-V（沒想法可以留空）" autocomplete="off" enterkeyhint="next"></div>
+      <fieldset class="f" style="border:0;padding:0;margin:0"><legend class="l" style="font-size:.875rem;font-weight:700;padding:0;margin-bottom:.3rem">車種（可複選）</legend><div class="multi" id="wTypes"></div></fieldset>
+      <div class="acts">
+        <div class="f"><label class="l" for="wMax">預算上限（萬）</label><input id="wMax" name="max" inputmode="decimal" pattern="\d{1,4}" placeholder="例如 60" enterkeyhint="next"></div>
+        <div class="f"><label class="l" for="wYear">最舊年份</label><input id="wYear" name="year" inputmode="numeric" pattern="(19|20)\d{2}" placeholder="例如 2018" enterkeyhint="next"></div>
+      </div>
+      <div class="f"><label class="l" for="wName">怎麼稱呼你？</label><input id="wName" name="name" maxlength="20" autocomplete="name" placeholder="例如：王先生" enterkeyhint="done"></div>
+      <p class="msg" id="wMsg"></p>
+      <a class="btn line js-line" id="wGo" href="#contact" data-msg=""><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>複製內容，打開 LINE 傳送</a>
+    </form>
+  </section>
+
+  <section class="band" id="svc" aria-labelledby="svcT">
+    <span class="kicker">安心買車</span>
+    <h2 id="svcT">你擔心的，我們先處理好</h2>
+    <div class="svcs">
+      <article><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><h3>保固</h3><p>每台車的保固內容寫在車輛頁，簽約前一起寫進合約。</p></div></article>
+      <article><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l2-5h14l2 5v6H3z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/><path d="M3 11h18"/></svg></span><div><h3>車況檢查表</h3><p>事故、泡水、里程、保養紀錄逐項標示，有問題的地方直接寫出來。</p></div></article>
+      <article><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><div><h3>代辦過戶</h3><p>過戶、稅金、保險手續交給我們，你帶證件來簽名就好。</p></div></article>
+      <article><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><div><h3>貸款分期</h3><p>幫你送件辦貸款，核貸結果出來再決定要不要買。每台車都能先試算月付。</p></div></article>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="flowT">
+    <span class="kicker">買車流程</span>
+    <h2 id="flowT">四步驟，開新車回家</h2>
+    <ol class="steps">
+      <li><span class="n num">1</span><div><b>預約看車、試駕</b><p>在車輛頁按「預約看車」，選日期時段，LINE 傳給我們就好。</p></div></li>
+      <li><span class="n num">2</span><div><b>談好價格、簽約付訂</b><p>總價、保固、交車日期全部寫在合約上。</p></div></li>
+      <li><span class="n num">3</span><div><b>辦貸款、過戶</b><p>需要貸款的話我們幫你送件，過戶也由我們代辦。</p></div></li>
+      <li><span class="n num">4</span><div><b>交車</b><p>交車時一起確認車況與文件，之後有問題直接 LINE 找我們。</p></div></li>
+    </ol>
+    <details class="docs"><summary>買車要準備哪些證件？</summary>
+      <ul><li>身分證正本</li><li>第二證件（健保卡或駕照）</li><li>印章</li><li>辦貸款另外準備：收入證明（薪轉存摺或扣繳憑單）</li><li>實際需要的文件，看車時我們會再跟你確認</li></ul>
+    </details>
+  </section>
+
+  <section class="band" aria-labelledby="afterT">
+    <div class="after">
+      <span class="kicker" style="justify-self:start">售後服務</span>
+      <h3 id="afterT">買了之後，我們還在</h3>
+      <p>交車後車子有任何狀況，直接 LINE 或打電話給我們，保固範圍內的照合約處理，範圍外的也幫你找在地車廠。</p>
+      <a class="btn line js-line" href="#contact" data-msg="你好，我是驛站的客人，車子想詢問售後問題："><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>LINE 售後詢問</a>
+    </div>
+  </section>
+
+  <section class="band" id="trade" aria-labelledby="tradeT">
+    <span class="kicker">舊車估價</span>
+    <h2 id="tradeT">手上的舊車，我們收</h2>
+    <p class="small" style="font-size:.9375rem;margin-bottom:1rem">填幾個基本資料，傳到 LINE 再附 4 張照片，我們回報收購價。要換車的話，舊車可以直接折抵。</p>
+    <button type="button" class="btn yel" id="tradeBtn">舊車免費估價</button>
+  </section>
+
+  <section class="band" id="store" aria-labelledby="storeT" hidden>
+    <span class="kicker">到店看車</span>
+    <h2 id="storeT">歡迎直接來場內看</h2>
+    <div class="store"><b id="sName"></b><span id="sAddr"></span><span id="sHours"></span></div>
+    <a class="btn ghost" id="sMap" href="#store" target="_blank" rel="noopener" style="margin-top:.8rem">用 Google 地圖導航</a>
+  </section>
+
+  <p class="upd">營業時間：週一至週六 10:00–20:00<br>電話 <a href="tel:0920036450" class="num" style="color:inherit">0920-036-450</a>・LINE 加好友 lin.ee/tzlcB0L</p>
+</main>
+
+<button type="button" class="cmpbar" id="cmpBar" hidden>比較收藏的車 <b id="cmpN">0</b> 台</button>
+
+<div class="dock">
+  <a class="btn tel js-tel" href="#contact" aria-label="打電話"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+  <a class="btn line js-line" href="#contact" data-msg=""><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>LINE 問車</a>
+</div>
+
+<dialog id="dlg" closedby="any" aria-labelledby="dT">
+  <div class="dh"><h1 id="dT">車輛資訊</h1><form method="dialog"><button class="x" aria-label="關閉">✕</button></form></div>
+  <div class="db" id="dB"></div>
+</dialog>
+
+<dialog id="book" closedby="any" aria-labelledby="bT">
+  <div class="dh"><h1 id="bT">預約看車</h1><form method="dialog"><button class="x" aria-label="關閉">✕</button></form></div>
+  <form class="db form" id="bookF" novalidate>
+    <p class="small" id="bCar" style="font-size:1rem;font-weight:900;color:var(--ink)"></p>
+    <fieldset class="f" style="border:0;padding:0;margin:0"><legend class="l" style="font-size:.875rem;font-weight:700;padding:0;margin-bottom:.3rem">哪一天方便？</legend><div class="days" id="bDays"></div></fieldset>
+    <fieldset class="f" style="border:0;padding:0;margin:0"><legend class="l" style="font-size:.875rem;font-weight:700;padding:0;margin-bottom:.3rem">什麼時段？</legend>
+      <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label><input type="radio" name="slot" value="上午" checked><span>上午</span></label><label><input type="radio" name="slot" value="下午"><span>下午</span></label><label><input type="radio" name="slot" value="晚上"><span>晚上</span></label></div></fieldset>
+    <div class="f"><label class="l" for="bName">怎麼稱呼你？（選填）</label><input id="bName" name="name" autocomplete="name" placeholder="例如：王小姐" enterkeyhint="done"></div>
+    <p class="msg" id="bMsg"></p>
+    <a class="btn line js-line" id="bGo" href="#contact" data-msg=""><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>複製內容，打開 LINE 傳送</a>
+    <p class="small">按下後內容會自動複製，到 LINE 聊天室貼上送出即可。我們回覆確認時間才算預約成功。</p>
+  </form>
+</dialog>
+
+<dialog id="tradeD" closedby="any" aria-labelledby="tT">
+  <div class="dh"><h1 id="tT">舊車免費估價</h1><form method="dialog"><button class="x" aria-label="關閉">✕</button></form></div>
+  <form class="db form" id="tradeF" novalidate>
+    <div class="f"><label class="l" for="tCar">廠牌車型 *</label><input id="tCar" name="car" required placeholder="例如：Toyota Altis" autocomplete="off" enterkeyhint="next"></div>
+    <div class="acts">
+      <div class="f"><label class="l" for="tYear">出廠年份 *</label><input id="tYear" name="year" required inputmode="numeric" pattern="(19|20)\d{2}" placeholder="例如 2016" enterkeyhint="next"></div>
+      <div class="f"><label class="l" for="tKm">里程（萬公里）*</label><input id="tKm" name="km" required inputmode="decimal" pattern="\d{1,2}(\.\d)?" placeholder="例如 12" enterkeyhint="next"></div>
+    </div>
+    <div class="f"><label class="l" for="tNote">車況說明（選填）</label><input id="tNote" name="note" placeholder="例如：一手車、有原廠保養、後保桿有刮傷" enterkeyhint="done"></div>
+    <div class="f"><span class="l" style="font-size:.875rem;font-weight:700">要換車嗎？</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label><input type="radio" name="swap" value="要換車，舊車折抵" checked><span>要換車</span></label><label><input type="radio" name="swap" value="只賣舊車"><span>只賣舊車</span></label></div></div>
+    <p class="msg" id="tMsg"></p>
+    <button class="btn line" type="submit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-6C21.4 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>複製內容，打開 LINE 傳送</button>
+    <p class="small">到 LINE 貼上送出後，再補傳 4 張照片：車頭、車尾、內裝、儀表板里程。</p>
+  </form>
+</dialog>
+
+<dialog id="cmpD" closedby="any" aria-labelledby="cT">
+  <div class="dh"><h1 id="cT">收藏比較</h1><form method="dialog"><button class="x" aria-label="關閉">✕</button></form></div>
+  <div class="db"><div class="cmp" id="cmpBody"></div><p class="small">綠色字是這幾台裡條件最好的。左右滑可以看更多。</p></div>
+</dialog>
+
+<dialog id="soon" closedby="any" aria-labelledby="soonT" style="margin:auto;border-radius:20px;width:min(26rem,calc(100% - 2rem))">
+  <div class="db"><h1 id="soonT" style="font-size:1.25rem">聯絡方式準備中</h1><p class="small" style="font-size:1rem">LINE 和電話很快會放上來，請稍後再看看。</p>
+  <form method="dialog"><button class="btn" autofocus>知道了</button></form></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ===== 設定 ===== */
+const LINE_URL = "https://lin.ee/tzlcB0L";
+const PHONE = "0920-036-450";
+const STORE = { name: "", address: "", hours: "週一至週六 10:00–20:00" };   // 到店資訊：填好就會出現在頁面上
+const DEFAULT_RATE = 6;
+const BRAND = '驛站';
+const PUBLIC_URL = 'https://wytgm001.github.io/yizhan/';   // 這個頁面自己的網址，分享連結用                                // 月付試算的預設年利率（%），客人可以自己改
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => { const v = Number(n); return Number.isFinite(v) ? (Math.round(v * 10) / 10).toString() : '–'; };
+const money = n => Math.round(n).toLocaleString('zh-TW');
+const SCLASS = {'在庫':'s1','已付訂金':'s2','交車中':'s3','已成交':'s4'};
+const ORDER = ['在庫','已付訂金','交車中','已成交'];
+const okImg = u => typeof u === 'string' && (/^\/_blob\/[\w-]+$/.test(u) || /^photos\/[\w-]+\.(jpe?g|png|webp)$/.test(u)) ? u : '';
+const picsOf = c => (Array.isArray(c.photos) ? c.photos : [c.photo]).map(okImg).filter(Boolean);
+const nameOf = c => `${c.year} ${c.brand} ${c.model}`;
+let cars = [];
+let tt; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 2600); };
+
+/* ===== 收藏（存在這支手機） ===== */
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem('dc-favs') || '[]')); } catch (e) {}
+const saveFavs = () => { try { localStorage.setItem('dc-favs', JSON.stringify([...favs])); } catch (e) {} };
+const heart = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9c-1.3-3 .7-6.5 4-6.5 2 0 3.3 1 5 3 1.7-2 3-3 5-3 3.3 0 5.3 3.5 4 6.5-2 4.6-9 9-9 9z"/></svg>';
+
+/* ===== 聯絡 ===== */
+const lineOk = /^https:\/\/(lin\.ee|line\.me)\//.test(LINE_URL);
+const telOk = /^[\d+\-\s()]{8,20}$/.test(PHONE);
+const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } };
+document.addEventListener('click', async e => {
+  const a = e.target.closest('.js-line,.js-tel'); if (!a) return;
+  const isLine = a.classList.contains('js-line');
+  if (isLine ? !lineOk : !telOk) { e.preventDefault(); $('soon').showModal(); return; }
+  if (isLine && a.dataset.msg) { if (await copy(a.dataset.msg)) toast('內容已複製，到 LINE 貼上送出'); }
+});
+function wireContacts(root = document) {
+  if (lineOk) for (const a of root.querySelectorAll('a.js-line')) { a.href = LINE_URL; a.target = '_blank'; a.rel = 'noopener'; }
+  if (telOk) for (const a of root.querySelectorAll('.js-tel')) { a.href = 'tel:' + PHONE.replace(/[^\d+]/g, ''); a.setAttribute('aria-label', '打電話 ' + PHONE); }
+}
+wireContacts();
+
+/* ===== 到店資訊 ===== */
+if (STORE.address) {
+  $('store').hidden = false;
+  $('sName').textContent = STORE.name || BRAND;
+  $('sAddr').textContent = '地址：' + STORE.address;
+  $('sHours').textContent = STORE.hours ? '營業時間：' + STORE.hours : '';
+  $('sMap').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(STORE.address);
+}
+
+/* ===== 車況檢查表 ===== */
+function checkItems(c) {
+  const k = c.check, items = [];
+  if (k && typeof k === 'object') {
+    items.push(k.accident === '有' ? ['bad', '有事故紀錄', k.accidentNote] : ['ok', '無重大事故']);
+    items.push(k.flood === '有' ? ['bad', '曾泡水'] : ['ok', '無泡水']);
+    items.push(k.mileage === '保證真實' ? ['ok', '保證里程真實'] : ['mid', '里程未保證']);
+    items.push(k.service === '完整' ? ['ok', '保養紀錄完整'] : k.service === '部分' ? ['mid', '部分保養紀錄'] : ['mid', '無保養紀錄']);
+    if (k.owners) items.push([k.owners === '一手' ? 'ok' : 'mid', k.owners + '車']);
+    if (k.keys) items.push(['mid', '鑰匙 ' + k.keys]);
+  }
+  items.push(c.repair ? ['bad', '有待修', c.repairNote] : ['ok', '無待修']);
+  return items;
+}
+const checkHtml = c => `<ul class="cl">${checkItems(c).map(([t, l, n]) => `<li class="${t}"><i>${t === 'bad' ? '!' : t === 'mid' ? '–' : '✓'}</i><span>${esc(l)}${n ? `<small>${esc(n)}</small>` : ''}</span></li>`).join('')}</ul>`;
+function cardTags(c) {
+  const k = c.check || {}, t = [];
+  if (k.accident === '無' && k.flood === '無') t.push(['g', '無事故・無泡水']);
+  if (k.accident === '有' || k.flood === '有') t.push(['b', '有事故／泡水紀錄']);
+  if (k.owners === '一手') t.push(['g', '一手車']);
+  if (c.warranty) t.push(['g', '有保固']);
+  if (c.repair) t.push(['b', '有待修']);
+  return t.slice(0, 3);
+}
+
+/* ===== 清單 ===== */
+function card(c) {
+  const pics = picsOf(c), sold = c.status === '已成交', fav = favs.has(c.id);
+  return `<article class="car${sold ? ' sold' : ''}">
+    <button type="button" class="open" data-id="${esc(c.id)}" aria-label="${esc(nameOf(c))}，${sold ? '已售出' : esc(fmt(c.price)) + ' 萬'}">
+    <span class="ph">${pics[0] ? `<img src="${pics[0]}" alt="" loading="lazy" decoding="async">` : '<span class="none">照片準備中</span>'}
+      <span class="st ${SCLASS[c.status] || 's1'}">${esc(c.status)}</span>${c.hot && !sold ? '<span class="hotb">熱門🔥</span>' : ''}${pics.length > 1 ? `<span class="cnt">${pics.length} 張照片</span>` : ''}</span>
+    <span class="info"><span class="ttl">${esc(nameOf(c))}</span>
+      <span class="meta">${c.color ? `<span>${esc(c.color)}</span>` : ''}${c.km ? `<span>${esc(fmt(c.km))} 萬公里</span>` : ''}${c.dealer ? `<span>${esc(c.dealer)}</span>` : ''}</span>
+      ${sold ? '<span class="price gone">已售出</span>' : `<span class="price num">${esc(fmt(c.price))}<small> 萬</small></span>`}
+      ${cardTags(c).length ? `<span class="tags">${cardTags(c).map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join('')}</span>` : ''}</span>
+    </button>
+    <button type="button" class="fav" data-fav="${esc(c.id)}" aria-pressed="${fav}" aria-label="收藏 ${esc(nameOf(c))}">${heart}</button>
+  </article>`;
+}
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const f = document.querySelector('input[name=f]:checked').value;
+  let list = cars.slice().sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || (b.hot ? 1 : 0) - (a.hot ? 1 : 0));
+  if (f === 'avail') list = list.filter(c => c.status !== '已成交');
+  else if (f === 'hot') list = list.filter(c => c.hot && c.status !== '已成交');
+  else if (f === 'fav') list = list.filter(c => favs.has(c.id));
+  else if (f !== 'all') list = list.filter(c => c.status === f);
+  if (q) list = list.filter(c => q.split(/\s+/).every(w => [c.brand, c.model, c.color, c.year, c.bodyType].join(' ').toLowerCase().includes(w)));
+  const bud = document.querySelector('input[name=bud]:checked')?.value;
+  if (bud) { const [lo, hi] = bud.split('-').map(Number); list = list.filter(c => Number(c.price) > lo - (lo ? 0 : 1) && Number(c.price) <= hi); }
+  const ty = document.querySelector('input[name=ty]:checked')?.value;
+  if (ty) list = list.filter(c => c.bodyType === ty);
+  const so = $('sort').value, num = v => Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null;
+  const by = (k, dir) => (a, b) => { const x = num(a[k]), y = num(b[k]); if (x === null) return 1; if (y === null) return -1; return dir * (x - y); };
+  const soldLast = (a, b) => (a.status === '已成交') - (b.status === '已成交');
+  if (so === 'pa') list.sort((a, b) => soldLast(a, b) || by('price', 1)(a, b));
+  if (so === 'pd') list.sort((a, b) => soldLast(a, b) || by('price', -1)(a, b));
+  if (so === 'yd') list.sort((a, b) => soldLast(a, b) || by('year', -1)(a, b));
+  if (so === 'ka') list.sort((a, b) => soldLast(a, b) || by('km', 1)(a, b));
+  const narrowed = !!(q || bud || ty || so !== 'rec');
+  $('count').textContent = `共 ${list.length} 台`;
+  $('reset').hidden = !narrowed;
+  $('grid').innerHTML = list.map(card).join('');
+  placeHearts();
+  $('empty').hidden = list.length > 0;
+  $('empty').textContent = f === 'fav' ? '還沒有收藏。看到喜歡的車，按照片下方的愛心收藏起來，之後可以並排比較' : cars.length ? '這個條件目前沒有車，換個條件看看，或在下面「幫你找車」留下條件' : '目前沒有在庫車，LINE 告訴我們你要找什麼車';
+  $('nAvail').textContent = cars.filter(c => c.status !== '已成交').length;
+  const nf = cars.filter(c => favs.has(c.id)).length;
+  $('cmpBar').hidden = nf < 2; $('cmpN').textContent = nf;
+}
+/* 愛心放在照片右下角 */
+function placeHearts() { for (const a of document.querySelectorAll('.car')) { const ph = a.querySelector('.ph'); const b = a.querySelector('.fav'); if (ph && b) b.style.top = (ph.offsetHeight - b.offsetHeight - 8) + 'px'; } }
+const heartObs = new ResizeObserver(placeHearts); heartObs.observe($('grid'));
+$('q').addEventListener('input', render);
+$('filters').addEventListener('change', render);
+$('budget').addEventListener('change', render);
+$('types').addEventListener('change', render);
+$('sort').addEventListener('change', render);
+$('reset').addEventListener('click', () => {
+  $('q').value = ''; $('sort').value = 'rec';
+  for (const n of ['bud', 'ty']) { const el = document.querySelector(`input[name=${n}][value=""]`); if (el) el.checked = true; }
+  render();
+});
+function renderTypes() {
+  const ts = [...new Set(cars.filter(c => c.status !== '已成交' && c.bodyType).map(c => c.bodyType))];
+  $('types').hidden = ts.length < 2;
+  $('types').innerHTML = `<label><input type="radio" name="ty" value="" checked><span>所有車種</span></label>` + ts.map(t => `<label><input type="radio" name="ty" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('');
+}
+$('grid').addEventListener('click', e => {
+  const fb = e.target.closest('.fav');
+  if (fb) { const id = fb.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); saveFavs(); fb.setAttribute('aria-pressed', favs.has(id)); toast(favs.has(id) ? '已收藏' : '已取消收藏'); const nf = cars.filter(c => favs.has(c.id)).length; $('cmpBar').hidden = nf < 2; $('cmpN').textContent = nf; return; }
+  const b = e.target.closest('.open'); if (b) open(b.dataset.id);
+});
+
+/* ===== 車輛詳細 ===== */
+let cur = null;
+function pmt(principal, ratePct, months) { const r = ratePct / 100 / 12; return r ? principal * r / (1 - (1 + r) ** -months) : principal / months; }
+function open(id) {
+  const c = cars.find(x => x.id === id); if (!c) return;
+  cur = c; setHash(/^[A-Za-z0-9]+$/.test(c.id) ? c.id : null);
+  const pics = picsOf(c), sold = c.status === '已成交', name = nameOf(c);
+  $('dT').textContent = name;
+  const pills = [c.priceIncl ? '價格含過戶費' : '過戶費另計', c.loan !== false ? '可辦貸款' : '', c.warranty ? '有保固' : ''].filter(Boolean);
+  $('dB').innerHTML = `
+    <div class="gal">${pics.length ? `<div class="track" id="track" tabindex="0" aria-label="${esc(name)} 照片，共 ${pics.length} 張，可左右滑動">${pics.map((u, i) => `<img src="${u}" alt="${esc(name)} 照片 ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>
+      ${pics.length > 1 ? `<button type="button" class="navb prev" id="gPrev" aria-label="上一張" disabled>‹</button><button type="button" class="navb next" id="gNext" aria-label="下一張">›</button><span class="pg" id="gPg">1 / ${pics.length}</span>` : ''}` : '<div class="track" style="aspect-ratio:4/3"></div>'}
+      <span class="st ${SCLASS[c.status] || 's1'}">${esc(c.status)}</span>${c.hot && !sold ? '<span class="hotb">熱門🔥</span>' : ''}</div>
+    ${sold ? '<p class="bigprice"><b>這台已經賣出了</b></p>' : `<p class="bigprice"><span class="num">${esc(fmt(c.price))}</span><b>萬</b></p>`}
+    ${pills.length && !sold ? `<div class="pills">${pills.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+    ${!sold ? `<div class="acts"><button type="button" class="btn yel" id="bookBtn">預約看車</button><a class="btn line js-line" href="#contact" data-msg="${esc(`想問這台：${name}，${fmt(c.price)} 萬\n${PUBLIC_URL}#car-${c.id}`)}">LINE 問這台</a></div>` : ''}
+    ${c.desc ? `<p class="desc"><b>車行說</b>${esc(c.desc)}</p>` : ''}
+    <dl class="facts">
+      <div><dt>出廠年份</dt><dd>${esc(c.year)} 年</dd></div>
+      <div><dt>車色</dt><dd>${esc(c.color || '–')}</dd></div>
+      <div><dt>里程</dt><dd>${c.km ? esc(fmt(c.km)) + ' 萬公里' : '請洽詢'}</dd></div>
+      <div><dt>車行</dt><dd>${esc(c.dealer || BRAND)}</dd></div>
+      ${c.warranty ? `<div style="grid-column:1/-1"><dt>保固</dt><dd>${esc(c.warranty)}</dd></div>` : ''}
+    </dl>
+    <section class="sec"><h2>車況檢查表</h2>${c.check ? checkHtml(c) : `${checkHtml(c)}<p class="small" style="margin-top:.4rem">完整檢查表整理中，看車時可以現場確認。</p>`}</section>
+    ${c.comps && c.comps.n > 0 && !sold ? `<section class="mkt" aria-label="類似車款行情"><p>同款車最近成交平均</p><span class="num">${esc(fmt(c.comps.avg))} 萬</span><p>依我們近期 ${esc(c.comps.n)} 筆年份相近的成交紀錄計算</p></section>` : ''}
+    ${!sold && c.loan !== false ? `<section class="calc" aria-labelledby="calcT">
+      <h2 id="calcT" style="font-size:1.05rem;font-weight:900">月付試算</h2>
+      <fieldset><legend>頭期款</legend><div class="seg">${[0, 20, 30, 50].map((v, i) => `<label><input type="radio" name="down" value="${v}"${i === 1 ? ' checked' : ''}><span>${v ? v + '%' : '0 元'}</span></label>`).join('')}</div></fieldset>
+      <fieldset><legend>期數</legend><div class="seg">${[24, 36, 48, 60].map(v => `<label><input type="radio" name="term" value="${v}"${v === 48 ? ' checked' : ''}><span>${v} 期</span></label>`).join('')}</div></fieldset>
+      <div class="rate"><label class="l" for="rateIn" style="margin:0">年利率</label><input id="rateIn" type="text" inputmode="decimal" value="${DEFAULT_RATE}" aria-describedby="rateHint"><span>%</span></div>
+      <div class="res"><span>每月約</span><span><span class="num" id="pay">–</span> 元</span></div>
+      <p class="small" id="rateHint">頭期款 <span id="downAmt">–</span> 元，貸款 <span id="loanAmt">–</span> 元。只是估算，實際利率與月付依核貸結果為準。</p>
+    </section>` : ''}
+    ${!sold ? `<button type="button" class="btn ghost share" id="shareBtn">分享這台給家人朋友</button>` : ''}
+    <p class="small">價格與車況以現場確認為準。</p>`;
+  wireContacts($('dB'));
+  if (!$('dlg').open) $('dlg').showModal();
+  $('dB').scrollTop = 0;
+  calc(); galInit();
+}
+function calc() {
+  if (!cur || !$('pay')) return;
+  const price = Number(cur.price) * 10000;
+  const down = Number(document.querySelector('#dB input[name=down]:checked')?.value || 0) / 100;
+  const term = Number(document.querySelector('#dB input[name=term]:checked')?.value || 48);
+  const rate = Math.min(30, Math.max(0, parseFloat($('rateIn').value) || 0));
+  const loan = price * (1 - down);
+  $('pay').textContent = money(pmt(loan, rate, term));
+  $('downAmt').textContent = money(price * down); $('loanAmt').textContent = money(loan);
+}
+$('dB').addEventListener('change', e => { if (['down', 'term'].includes(e.target.name)) calc(); });
+$('dB').addEventListener('input', e => { if (e.target.id === 'rateIn') calc(); });
+
+/* 相簿 */
+function galInit() {
+  const tr = $('track'); if (!tr || !$('gNext')) return;
+  const n = tr.children.length;
+  const idx = () => Math.round(tr.scrollLeft / tr.clientWidth);
+  const upd = () => { const i = idx(); $('gPg').textContent = `${i + 1} / ${n}`; $('gPrev').disabled = i <= 0; $('gNext').disabled = i >= n - 1; };
+  const go = d => { const i = Math.max(0, Math.min(n - 1, idx() + d)); tr.children[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' }); };
+  $('gPrev').onclick = () => go(-1); $('gNext').onclick = () => go(1);
+  tr.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
+  tr.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+}
+$('dB').addEventListener('click', async e => {
+  if (e.target.closest('#bookBtn') && cur) openBook(cur);
+  if (e.target.closest('#shareBtn') && cur) {
+    const t = `${nameOf(cur)}，${fmt(cur.price)} 萬（${BRAND}）\n照片和車況：${PUBLIC_URL}#car-${cur.id}`;
+    const ok = await copy(t);
+    toast(ok ? '連結已複製，可以貼到 LINE 給家人朋友' : '請長按網址列複製連結');
+  }
+});
+/* 單台車連結：#car-編號 */
+const hashId = () => { const m = /^#car-([A-Za-z0-9]+)$/.exec(location.hash); return m ? m[1] : null; };
+function setHash(id) { try { history.replaceState(null, '', id ? '#car-' + id : location.pathname + location.search); } catch (e) {} }
+$('dlg').addEventListener('close', () => { if (hashId()) setHash(null); });
+addEventListener('hashchange', () => { const id = hashId(); if (id && cars.some(c => c.id === id)) open(id); });
+
+/* ===== 預約看車 ===== */
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+let bookCar = null;
+function openBook(c) {
+  bookCar = c;
+  $('bCar').textContent = `${nameOf(c)}　${fmt(c.price)} 萬`;
+  const now = new Date();
+  $('bDays').innerHTML = Array.from({ length: 10 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() + i + (now.getHours() >= 18 ? 1 : 0)); const v = `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; return `<label><input type="radio" name="day" value="${v}"${i === 0 ? ' checked' : ''}><span>${i === 0 && now.getHours() < 18 ? '今天' : '週' + WD[d.getDay()]}<b>${d.getMonth() + 1}/${d.getDate()}</b></span></label>`; }).join('');
+  bookMsg();
+  $('dlg').close(); $('book').showModal();
+}
+function bookMsg() {
+  if (!bookCar) return;
+  const f = $('bookF');
+  const day = f.querySelector('input[name=day]:checked')?.value || '', slot = f.querySelector('input[name=slot]:checked')?.value || '';
+  const nm = $('bName').value.trim().slice(0, 20);
+  const m = `你好${nm ? '，我是' + nm : ''}，想預約看車：\n${nameOf(bookCar)}（${fmt(bookCar.price)} 萬）\n希望時間：${day} ${slot}`;
+  $('bMsg').textContent = m; $('bGo').dataset.msg = m;
+}
+$('bookF').addEventListener('change', bookMsg); $('bookF').addEventListener('input', bookMsg);
+$('bookF').addEventListener('submit', e => e.preventDefault());
+wireContacts($('book'));
+
+/* ===== 舊車估價 ===== */
+$('tradeBtn').addEventListener('click', () => { tradeMsg(); $('tradeD').showModal(); });
+function tradeMsg() {
+  const f = new FormData($('tradeF'));
+  const m = `你好，想請你們估價舊車：\n車款：${String(f.get('car') || '').trim() || '（未填）'}\n年份：${String(f.get('year') || '').trim() || '（未填）'}\n里程：${String(f.get('km') || '').trim() ? f.get('km') + ' 萬公里' : '（未填）'}\n車況：${String(f.get('note') || '').trim() || '（未填）'}\n${f.get('swap')}\n（照片馬上補傳）`;
+  $('tMsg').textContent = m; return m;
+}
+$('tradeF').addEventListener('input', tradeMsg); $('tradeF').addEventListener('change', tradeMsg);
+$('tradeF').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!f.checkValidity()) { f.querySelector(':invalid')?.focus(); f.reportValidity(); return; }
+  if (!lineOk) { $('soon').showModal(); return; }
+  const ok = await copy(tradeMsg());
+  toast(ok ? '內容已複製，到 LINE 貼上送出，再補 4 張照片' : '請到 LINE 輸入車款、年份、里程');
+  window.open(LINE_URL, '_blank', 'noopener') || (location.href = LINE_URL);
+});
+
+/* ===== 收藏比較 ===== */
+$('cmpBar').addEventListener('click', () => {
+  const list = cars.filter(c => favs.has(c.id)).slice(0, 4);
+  const best = (vals, low) => { const nums = vals.map(Number).filter(Number.isFinite); if (nums.length < 2) return -1; const t = low ? Math.min(...nums) : Math.max(...nums); return vals.findIndex(v => Number(v) === t); };
+  const rows = [
+    ['價格', list.map(c => c.status === '已成交' ? '已售出' : fmt(c.price) + ' 萬'), best(list.map(c => c.status === '已成交' ? NaN : c.price), true)],
+    ['年份', list.map(c => c.year + ' 年'), best(list.map(c => c.year), false)],
+    ['里程', list.map(c => c.km ? fmt(c.km) + ' 萬公里' : '–'), best(list.map(c => c.km || NaN), true)],
+    ['車色', list.map(c => c.color || '–'), -1],
+    ['事故', list.map(c => c.check ? (c.check.accident === '有' ? '有' : '無') : '未填'), -1],
+    ['泡水', list.map(c => c.check ? (c.check.flood === '有' ? '有' : '無') : '未填'), -1],
+    ['里程保證', list.map(c => c.check?.mileage || '未填'), -1],
+    ['保養紀錄', list.map(c => c.check?.service || '未填'), -1],
+    ['車主', list.map(c => c.check?.owners || '未填'), -1],
+    ['待修', list.map(c => c.repair ? '有' : '無'), -1],
+    ['保固', list.map(c => c.warranty || '無'), -1],
+    ['過戶費', list.map(c => c.priceIncl ? '已含' : '另計'), -1],
+    ['貸款', list.map(c => c.loan !== false ? '可' : '不可'), -1]
+  ];
+  $('cmpBody').innerHTML = `<table><thead><tr><th scope="col"><span class="vh">項目</span></th>${list.map(c => `<th scope="col">${esc(c.brand)} ${esc(c.model)}</th>`).join('')}</tr></thead><tbody>${rows.map(([k, vs, b]) => `<tr><th scope="row">${k}</th>${vs.map((v, i) => `<td${i === b ? ' class="best"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('cmpD').showModal();
+});
+
+/* 舊瀏覽器點背景關閉 */
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  for (const d of document.querySelectorAll('dialog')) {
+    let po = false;
+    const out = e => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    d.addEventListener('pointerdown', e => { po = out(e); });
+    d.addEventListener('pointerup', e => { if (po && out(e)) d.close(); });
+  }
+}
+
+/* ===== 找車登記 ===== */
+const WTYPES = ['轎車', '休旅車', '掀背車', 'MPV', '貨車', '跑車'];
+$('wTypes').innerHTML = WTYPES.map(t => `<label><input type="checkbox" name="wt" value="${t}"><span>${t}</span></label>`).join('');
+function wishMsg() {
+  const f = $('wishF'), v = id => $(id).value.trim();
+  const ts = [...f.querySelectorAll('input[name=wt]:checked')].map(x => x.value);
+  const lines = ['你好，我想登記找車：', `車款：${v('wWant') || '都可以'}`, `車種：${ts.join('、') || '都可以'}`, `預算：${v('wMax') ? v('wMax') + ' 萬以內' : '再討論'}`, `年份：${v('wYear') ? v('wYear') + ' 年以後' : '都可以'}`];
+  if (v('wName')) lines.push(`稱呼：${v('wName')}`);
+  const m = lines.join('\n'); $('wMsg').textContent = m; $('wGo').dataset.msg = m; return m;
+}
+$('wishF').addEventListener('input', wishMsg); $('wishF').addEventListener('change', wishMsg);
+$('wishF').addEventListener('submit', e => e.preventDefault());
+wishMsg(); wireContacts($('wishF'));
+
+fetch('inventory.json', { cache: 'no-store' }).then(r => r.json()).then(d => {
+  cars = Array.isArray(d.cars) ? d.cars.filter(c => c && ORDER.includes(c.status)) : [];
+  if (d.updated) { const t = new Date(d.updated); if (!isNaN(t)) $('upd').textContent = `車況更新於 ${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; }
+  renderTypes(); render();
+  const hid = hashId(); if (hid && cars.some(c => c.id === hid)) open(hid);
+}).catch(() => { $('empty').textContent = '車輛資料暫時讀不到，請稍後再試'; });
+}
+</script>
+</body>
+</html>
